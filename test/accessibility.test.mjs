@@ -10,11 +10,18 @@ test("detects structural accessibility violations", async()=>{
   for(const id of ["document-title","html-has-lang","button-name","link-name","label","image-alt","heading-order"])
     assert.ok(result.violations.some(rule=>rule.id===id),id+" missing");
   assert.ok(result.violations.every(rule=>rule.suggestion&&rule.nodes.length));
+  for (const rule of result.violations) {
+    assert.equal(Object.getPrototypeOf(rule.nodes),Array.prototype);
+    for (const node of rule.nodes) assert.equal(Object.getPrototypeOf(node.target),Array.prototype);
+  }
   assert.equal(result.scope,"static-dom-only");
 });
 test("valid fixture has no known structural violations",async()=>{
   const result=await auditHtml(await read("accessibility-valid.html"));
   assert.deepEqual(result.violations,[]);
+  for (const key of ["violations","incomplete","passedRules","inapplicableRules","missingRules","manualChecks"]) {
+    assert.equal(Object.getPrototypeOf(result[key]), Array.prototype, key+" must use the Node realm");
+  }
   assert.deepEqual(result.missingRules,[]);
   assert.ok(result.manualChecks.length>0);
 });

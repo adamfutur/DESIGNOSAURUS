@@ -16,7 +16,8 @@ export async function auditHtml(html) {
       resultTypes:["violations","incomplete","passes","inapplicable"],
       iframes:false
     });
-    return { ...summarizeAudit(results), axeVersion:window.axe.version };
+    // axe results belong to the jsdom realm. Clone the report into Node's realm.
+    return structuredClone({ ...summarizeAudit(results), axeVersion:window.axe.version });
   } finally {
     dom.window.close();
   }
